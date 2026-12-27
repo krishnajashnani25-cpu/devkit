@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevKit - JSON Formatter</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 30px 16px;
+      background: #0b1020;
+      color: #e5e7eb;
+      font-family: Arial, sans-serif;
+    }
+    main {
+      max-width: 850px;
+      margin: auto;
+    }
+    h1 { color: #60a5fa; }
+    p { color: #9ca3af; }
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 16px;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      background: #111827;
+      color: white;
+      font: 14px monospace;
+      resize: vertical;
+    }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 15px 0;
+    }
+    button {
+      padding: 11px 17px;
+      border: 0;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    #status { margin: 15px 0; }
+    .success { color: #4ade80; }
+    .error { color: #f87171; }
+    footer {
+      margin-top: 30px;
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>DevKit</h1>
+  <p>Simple, free tools for everyday developers.</p>
+
+  <h2>JSON Formatter & Validator</h2>
+  <textarea id="input" placeholder="Paste your JSON here..."></textarea>
+
+  <div class="buttons">
+    <button onclick="formatJSON()">Format JSON</button>
+    <button onclick="minifyJSON()">Minify JSON</button>
+    <button onclick="validateJSON()">Validate</button>
+    <button onclick="copyOutput()">Copy Output</button>
+    <button onclick="clearAll()">Clear</button>
+  </div>
+
+  <div id="status" aria-live="polite"></div>
+
+  <h3>Output</h3>
+  <textarea id="output" placeholder="Your result will appear here..." readonly></textarea>
+
+  <footer>DevKit · Open Source · MIT License</footer>
+</main>
+
+<script>
+  const input = document.getElementById("input");
+  const output = document.getElementById("output");
+  const status = document.getElementById("status");
+
+  function processJSON(compact = false) {
+    try {
+      const parsed = JSON.parse(input.value);
+      output.value = JSON.stringify(parsed, null, compact ? 0 : 2);
+      status.textContent = "Valid JSON!";
+      status.className = "success";
+    } catch (error) {
+      output.value = "";
+      status.textContent = "Invalid JSON: " + error.message;
+      status.className = "error";
+    }
+  }
+
+  function formatJSON() {
+    processJSON(false);
+  }
+
+  function minifyJSON() {
+    processJSON(true);
+  }
+
+  function validateJSON() {
+    try {
+      JSON.parse(input.value);
+      status.textContent = "JSON is valid!";
+      status.className = "success";
+    } catch (error) {
+      status.textContent = "Invalid JSON: " + error.message;
+      status.className = "error";
+    }
+  }
+
+  async function copyOutput() {
+    if (!output.value) {
+      status.textContent = "Nothing to copy.";
+      status.className = "error";
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(output.value);
+      status.textContent = "Copied successfully!";
+      status.className = "success";
+    } catch {
+      status.textContent = "Clipboard unavailable. Copy manually.";
+      status.className = "error";
+    }
+  }
+
+  function clearAll() {
+    input.value = "";
+    output.value = "";
+    status.textContent = "";
+  }
+</script>
+</body>
+</html>
